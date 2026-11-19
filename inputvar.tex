@@ -421,9 +421,7 @@ ECLOSE  & Binding energy per unit mass for hard binary (positive) \\
 GMIN    & Relative two-body perturbation for unperturbed motion \\
 GMAX    & Secondary termination parameter for soft KS binaries \\
 SMAX    & Maximum time-step (factor of 2 commensurate with 1.0) \\
-LEVEL   & \textcolor{red}{Stellar Evolution Level (see Kamlah et al. 2022), new input element} \\
-\multicolumn{2}{l}{\textcolor{red}{\&INSSE, \&INBSE, \&INCOLL: new NAMELIST blocks read after LEVEL by subroutine READSE,}} \\
-\multicolumn{2}{l}{\textcolor{red}{called from input.F; if blocks are empty in input, defaults according to LEVEL taken.}}
+LEVEL   & \textcolor{red}{Stellar Evolution Levels 0,A,B,C (see Kamlah et al. 2022, which defines level C as a standard), each level has default values for input namelist blocks in \&INSSE, \&INBSE, \&INCOLL: user can override them; note that currently parameters \mbox{BHSPINFL} and kicktype go beyond level C, need manual definition, see below.} \\
 \end{longtable}
 
 % & \texttt{if (kz(4).gt.0)} (suppressed now) \\
@@ -602,6 +600,7 @@ TPLOT (See details in Section~Output).
 
 
 \section*{Fortran NAMELIST based input}
+\label{NAMELIST}
 
 The new input file is printed below. All input is grouped into a NAMELIST input block; our input is grouped according to the subroutines which read the lines ({\tt nbody6, input, data, setup, scale, xtrnl0, binpop, hipop}). In addition to that single and stellar evolution parameters, and stellar collision parameters, are read from the NAMELIST input blocks {\tt sse, bse, coll}. For every such NAMELIST input block the values can be given in the form {\tt name=value}, where {\tt name} is the variable name in the code. An input block in the file has to begin with {\tt \&NML} and terminate with {\tt /}, where {\tt NML} is the name of the block used in the code and in the input data file (e.g. {\tt INNBODY6}. Line breaks can be put in at liberty.
 
@@ -610,6 +609,10 @@ The principle of Fortran NAMELIST input is that the sequence in which the data a
 All variables can be redefined individually, for the first run and for any restart alike. For example
 {\tt \&INSSE nsflag=3 /} in the input file will redefine nsflag different from the default. {\bf Notice: for all input blocks other than} {\tt sse, bse, coll} {\bf there are currently NO default values defined, so the user has to be responsible to provide a value for every required input} (as it was before). Values for all data in {\tt sse, bse, coll} are now always printed in the main output listing.
 
+\textcolor{red}{Notice that BHSPINFL and kicktype go beyond level C as given in Kamlah et al. 2022; their defaults are 0 (no natal spin, no kick at relativistic merger. It is recommended to choose values explicitly in the input file, NOT to use the default of zero! }
+
+\vfill
+\newpage
 
 \begin{center}
 \textcolor{red}{New Input File Example using Fortran NAMELIST}
@@ -654,7 +657,7 @@ GMG=7.54E10,RG0=5.19,DISK=,A=,B=,VCIRC=,RCIRC=,GMB=,\\AR=,GAM=,RG=,,,VG=,,,MP=,A
 
 
 Note that empty placeholders like {\tt DISK=,} can be ignored, they just signal for the interested user where to put values if special options are chosen (as given in Table~\ref{table:allinput} and following tables).
-\newpage
+
 
 In the following all variables of the input blocks {\tt sse, bse, coll} are given, which are not displayed in the box above:
 
@@ -689,7 +692,7 @@ xk3, xbeta, xxi = k3, beta, xi in mdot.F and roche.f
 }
 \end{center}
 
-The following variables are not explicitly documented in Kamlah et al. (2022), but included into the new namelist blocks: {\tt mch, mxns0, mxns}. These are the Chandrasekhar mass and two levels of neutron star masses; their defaults are defined equally for {\bf ALL} levels of stellar evolution as: {\tt mch=1.44, mxns0=1.8, mxns1 = 2.5} (solar masses).
+The following variables are not explicitly documented in Kamlah et al. (2022), but included into the new namelist blocks: {\tt mch, mxns0, mxns, BHSPINFL, kicktype}. These are the Chandrasekhar mass and two levels of neutron star masses; their defaults are defined equally for {\bf ALL} levels of stellar evolution as: {\tt mch=1.44, mxns0=1.8, mxns1 = 2.5} (solar masses), and selection parameters for natal spins of compact objects and kick type selection at relativistic mergers (see also comments in routines {\tt kick.F and kickGW.f}).
 
 The variable {\tt neufac} is the fraction of the pre-collapse (baryonic) mass of a newly formed black hole that is carried away by neutrinos, so that the black hole mass in {\tt hrdiag.f} is $(1-{\tt neufac})$ times that mass.
 It is used in the pair-instability branches ({\tt psflag} $\geq 1$) and, for {\tt nsflag} $\geq 2$, in the mass reduction of the remnant; there it also sets the upper end of the interpolation between neutron-star and black-hole masses (remnant masses between {\tt mxns} and {\tt mxns}$+1$).

@@ -148,6 +148,7 @@ to be implemented later.
 binary kicks with full information (masses, spins, 3d positions and velocities, and more)
 
 \subsection{ chain.240 ; impact.f chterm.f }
+\label{chain1}
  \begin{verbatim}
              WRITE(240,66) WHICH1, NCH, TTOT, I, JCOMP, IPAIR, NAME(I1),
      &      NAME(I2), NAME(JCOMP), NAME(I), KSTAR(I1), KSTAR(I2),
@@ -164,6 +165,7 @@ binary kicks with full information (masses, spins, 3d positions and velocities, 
 "NEW CHAIN" (if from impact.f) and "END CHAIN" (chterm.f), no intermediate information.
 
 \subsection{ chain.241 ; chain.f }
+\label{chain2}
  \begin{verbatim}
             WRITE(241,61)WHICH,NSTEP1,TIMENB,TIMEC,T0S(ISUB)+TIMEC,
      &          TMAX-TIMEC,(K,NAMEC(K),M(K),SIZE(K),RSEP(K),
