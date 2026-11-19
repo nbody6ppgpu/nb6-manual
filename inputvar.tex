@@ -697,7 +697,7 @@ In the following all variables of the input blocks {\tt sse, bse, coll} are give
 \&INSSE \\
 ecflag,wdflag,nsflag,psflag,mdflag,bhflag,kmech,mch,
 mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,wdsig1,wdsig2,wdkmax,\\
-vvfac / \\
+vvfac,neufac / \\
 \&INBSE \\
 lambd1,alphac,bhspinfl,kicktype,xk2,xk3,acc1,acc2,
 xbeta,xxi,epsnov,eddfac,gamm1 / \\
@@ -723,6 +723,12 @@ xk3, xbeta, xxi = k3, beta, xi in mdot.F and roche.f
 \end{center}
 
 The following variables are not explicitly documented in Kamlah et al. (2022), but included into the new namelist blocks: {\tt mch, mxns0, mxns}. These are the Chandrasekhar mass and two levels of neutron star masses; their defaults are defined equally for {\bf ALL} levels of stellar evolution as: {\tt mch=1.44, mxns0=1.8, mxns1 = 2.5} (solar masses).
+
+The variable {\tt neufac} is the fraction of the pre-collapse (baryonic) mass of a newly formed black hole that is carried away by neutrinos, so that the black hole mass in {\tt hrdiag.f} is $(1-{\tt neufac})$ times that mass.
+It is used in the pair-instability branches ({\tt psflag} $\geq 1$) and, for {\tt nsflag} $\geq 2$, in the mass reduction of the remnant; there it also sets the upper end of the interpolation between neutron-star and black-hole masses (remnant masses between {\tt mxns} and {\tt mxns}$+1$).
+Neutron stars below {\tt mxns} are not affected.
+The default is {\tt neufac = 0.1} for ALL levels of stellar evolution, which reproduces the factor 0.9 that was hard-coded in earlier versions, so results of old input files are unchanged.
+{\bf Note:} the MOCCA code uses {\tt neufac = 0.01}; for comparison runs with MOCCA set {\tt \&INSSE neufac=0.01 /} in the input file (conversely, MOCCA users can set {\tt neufac=0.1} to obtain black hole masses comparable to this code).
 
 Furthermore {\tt xk2, xk3, acc1} are not documented in the cited paper; their default values are set as {\tt xk2 = xk3 = 0.21, acc1 = 3.920659d8}; again these defaults do {\bf NOT} depend on stellar evolution and are taken from predefined values in the code before.
 The value of {\tt k2 (xk2)} had been earlier hard-coded to be 0.21 in {\tt hrdiag.f}; now it can be set in input, the value from the input data is still used in {\tt hrdiag.f} to define {\tt k2}. {\tt hrdiag.f} argument list contains {\tt k2}, which is used in several other routines. 
