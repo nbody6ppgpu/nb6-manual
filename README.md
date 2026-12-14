@@ -19,6 +19,14 @@ this repo and the Overleaf project in sync in both directions:
 - pulls new commits from Overleaf and merges them into `main`
 - pushes new commits from `main` back to Overleaf's `master` branch
 
+## Temporary Overleaf outages
+
+Overleaf's git service sometimes returns errors such as HTTP 503. The workflow
+retries for about 20 minutes (longer if connections hang) before failing. A failed run needs no action
+if the next scheduled run succeeds. If several runs in a row fail, or the log
+says "needs a manual fix", check the token (`OVERLEAF_GIT_TOKEN` secret) and
+the Overleaf project.
+
 ## Conflict handling
 
 If the same content was changed on both sides in a way that produces a

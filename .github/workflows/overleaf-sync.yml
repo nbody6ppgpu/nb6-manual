@@ -5,6 +5,10 @@
 # auto-resolved or overwritten on either side. To resolve by hand:
 #   git fetch overleaf && git merge overleaf/master
 # then push the resolution to both origin/main and overleaf/master.
+#
+# Temporary Overleaf outages (e.g. HTTP 503) are retried by
+# .github/scripts/retry-git.sh before the job fails: about 20 minutes each for
+# fetch and push, up to 30 if connections hang instead of failing quickly.
 
 name: Sync manual with Overleaf
 
@@ -24,6 +28,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,14 +50,21 @@ jobs:
 
       - name: Pull from Overleaf
         run: |
-          START_SHA="$(git rev-parse HEAD)"
-          echo "start_sha=${START_SHA}" >> "$GITHUB_ENV"
-
-          git fetch overleaf master
+          .github/scripts/retry-git.sh fetch overleaf master
           FETCH_SHA="$(git rev-parse FETCH_HEAD)"
           echo "fetch_sha=${FETCH_SHA}" >> "$GITHUB_ENV"
 
-          if ! git merge --no-edit FETCH_HEAD; then
+          # main may have moved while we were retrying; catch up first.
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+            echo "::error::main was rewritten during this run; nothing was pushed. The next run uses the new main."
+            exit 1
+          fi
+          git merge --ff-only FETCH_HEAD
+          START_SHA="$(git rev-parse HEAD)"
+          echo "start_sha=${START_SHA}" >> "$GITHUB_ENV"
+
+          if ! git merge --no-edit "${FETCH_SHA}"; then
             git merge --abort
             echo "::error::Merge conflict between main and overleaf/master." \
                  "Resolve locally: git fetch overleaf && git merge overleaf/master," \
@@ -77,12 +89,4 @@ jobs:
             exit 0
           fi
 
-          for attempt in 1 2 3; do
-            if git push overleaf HEAD:master; then
-              exit 0
-            fi
-            echo "Push to Overleaf failed (attempt ${attempt}/3); retrying in 30s..."
-            sleep 30
-          done
-          echo "::error::Push to Overleaf failed after 3 attempts."
-          exit 1
+          .github/scripts/retry-git.sh push overleaf HEAD:master
